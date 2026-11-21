@@ -1,58 +1,5 @@
-```bash
 #!/usr/bin/env bash
 set -Eeuo pipefail
-
-# ==========================================================
-#                    INSANE HOST
-#              INSANE HOST DEVELOPMENT
-#                  ULTIMATE EDITION
-# ==========================================================
-
-# -------------------- COLORS ------------------------------
-
-if [[ -t 1 ]]; then
-    GREEN='\033[1;32m'
-    GOLD='\033[1;33m'
-    WHITE='\033[1;37m'
-    GRAY='\033[0;90m'
-    BOLD='\033[1m'
-    RESET='\033[0m'
-else
-    GREEN=''
-    GOLD=''
-    WHITE=''
-    GRAY=''
-    BOLD=''
-    RESET=''
-fi
-
-show_logo() {
-    printf "${GREEN}${BOLD}"
-    cat <<'EOF'
-██╗███╗   ██╗███████╗ █████╗ ███╗   ██╗███████╗
-██║████╗  ██║██╔════╝██╔══██╗████╗  ██║██╔════╝
-██║██╔██╗ ██║███████╗███████║██╔██╗ ██║█████╗
-██║██║╚██╗██║╚════██║╚══██╔══╝██║╚██╗██║██╔══╝
-██║██║ ╚████║███████║██║  ██║██║ ╚████║███████╗
-╚═╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝
-EOF
-    printf "${GOLD}"
-    cat <<'EOF'
-
-██╗  ██╗ ██████╗ ███████╗████████╗
-██║  ██║██╔═══██╗██╔════╝╚══██╔══╝
-███████║██║   ██║███████╗   ██║
-██╔══██║██║   ██║╚════██║   ██║
-██║  ██║╚██████╔╝███████║   ██║
-╚═╝  ╚═╝ ╚═════╝ ╚══════╝   ╚═╝
-EOF
-    printf "${RESET}\n"
-    printf "${WHITE}${BOLD}       INSANE HOST DEVELOPMENT${RESET}\n"
-    printf "${GOLD}          Developed by INSANE HOST${RESET}\n"
-    printf "${GRAY}    Credits: INSANE HOST Development Team${RESET}\n\n"
-}
-
-show_logo
 
 ROOTFS_DIR="$(pwd -P)"
 ARCH="$(uname -m)"
@@ -76,7 +23,7 @@ ROOTFS_URL="https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu
 PROOT_URL="https://raw.githubusercontent.com/foxytouxxx/freeroot/main/proot-${ARCH}"
 
 echo "============================================"
-echo "       FOX YTOUX UBUNTU PROOT INSTALLER"
+echo "       UBUNTU 24.04 PROOT INSTALLER"
 echo "============================================"
 echo "Architecture: $ARCH"
 echo "Ubuntu Version: 24.04 LTS"
@@ -130,8 +77,7 @@ if [ ! -x "$ROOTFS_DIR/bin/sh" ] || [ ! -x "$ROOTFS_DIR/usr/local/bin/proot" ]; 
     rm -f "$TMP_ARCHIVE"
 
     if [ ! -x "$ROOTFS_DIR/bin/sh" ]; then
-        echo "ERROR: /bin/sh is still missing after extraction."
-        echo "Checking extracted files:"
+        echo "ERROR: /bin/sh is missing after extraction."
         ls -la "$ROOTFS_DIR/bin" 2>/dev/null || true
         exit 1
     fi
@@ -139,10 +85,10 @@ if [ ! -x "$ROOTFS_DIR/bin/sh" ] || [ ! -x "$ROOTFS_DIR/usr/local/bin/proot" ]; 
     echo "Ubuntu 24.04 rootfs extracted successfully."
 fi
 
-mkdir -p \
-    "$ROOTFS_DIR/root" \
-    "$ROOTFS_DIR/tmp" \
-    "$ROOTFS_DIR/etc" \
+mkdir -p 
+    "$ROOTFS_DIR/root" 
+    "$ROOTFS_DIR/tmp" 
+    "$ROOTFS_DIR/etc" 
     "$ROOTFS_DIR/usr/local/bin"
 
 if [ ! -x "$ROOTFS_DIR/usr/local/bin/proot" ]; then
@@ -168,7 +114,7 @@ fi
 if [ -e /etc/resolv.conf ]; then
     cp /etc/resolv.conf "$ROOTFS_DIR/etc/resolv.conf"
 else
-    printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' \
+    printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' 
         > "$ROOTFS_DIR/etc/resolv.conf"
 fi
 
@@ -191,14 +137,13 @@ echo "============================================"
 echo "Starting Ubuntu..."
 echo
 
-exec "$ROOTFS_DIR/usr/local/bin/proot" \
-    --rootfs="$ROOTFS_DIR" \
-    -0 \
-    -w /root \
-    -b /dev \
-    -b /sys \
-    -b /proc \
-    -b /etc/resolv.conf \
-    --kill-on-exit \
+exec "$ROOTFS_DIR/usr/local/bin/proot" 
+    --rootfs="$ROOTFS_DIR" 
+    -0 
+    -w /root 
+    -b /dev 
+    -b /sys 
+    -b /proc 
+    -b /etc/resolv.conf 
+    --kill-on-exit 
     /bin/sh -l
-```
