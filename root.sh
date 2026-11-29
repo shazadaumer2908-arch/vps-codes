@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/bash
 set -Eeuo pipefail
 
 ROOTFS_DIR="$(pwd -P)"
@@ -18,18 +18,18 @@ case "$ARCH" in
         ;;
 esac
 
-ROOTFS_URL="https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04-base-${ARCH_ALT}.tar.gz"
+ROOTFS_URL="https://cdimage.ubuntu.com/ubuntu-base/releases/20.04/release/ubuntu-base-20.04.4-base-${ARCH_ALT}.tar.gz"
 
 PROOT_URL="https://raw.githubusercontent.com/foxytouxxx/freeroot/main/proot-${ARCH}"
 
 echo "============================================"
-echo "       UBUNTU 24.04 PROOT INSTALLER"
+echo "       FOX YTOUX UBUNTU PROOT INSTALLER"
 echo "============================================"
 echo "Architecture: $ARCH"
-echo "Ubuntu Version: 24.04 LTS"
 echo "Rootfs: $ROOTFS_DIR"
 echo
 
+# Check download utilities
 for cmd in wget tar gzip; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         echo "ERROR: $cmd is missing."
@@ -37,17 +37,18 @@ for cmd in wget tar gzip; do
     fi
 done
 
+# Check whether Ubuntu is already installed correctly
 if [ ! -x "$ROOTFS_DIR/bin/sh" ] || [ ! -x "$ROOTFS_DIR/usr/local/bin/proot" ]; then
 
     echo "Ubuntu rootfs is missing or incomplete."
-    echo "Installing Ubuntu 24.04..."
+    echo "Installing Ubuntu 20.04..."
 
     rm -f "$ROOTFS_DIR/.installed"
 
     TMP_ARCHIVE="/tmp/ubuntu-rootfs-${ARCH}.tar.gz"
     rm -f "$TMP_ARCHIVE"
 
-    echo "Downloading Ubuntu 24.04 rootfs..."
+    echo "Downloading Ubuntu rootfs..."
 
     wget \
         --tries="$MAX_RETRIES" \
@@ -76,21 +77,25 @@ if [ ! -x "$ROOTFS_DIR/bin/sh" ] || [ ! -x "$ROOTFS_DIR/usr/local/bin/proot" ]; 
 
     rm -f "$TMP_ARCHIVE"
 
+    # Verify essential Ubuntu directories
     if [ ! -x "$ROOTFS_DIR/bin/sh" ]; then
-        echo "ERROR: /bin/sh is missing after extraction."
+        echo "ERROR: /bin/sh is still missing after extraction."
+        echo "Checking extracted files:"
         ls -la "$ROOTFS_DIR/bin" 2>/dev/null || true
         exit 1
     fi
 
-    echo "Ubuntu 24.04 rootfs extracted successfully."
+    echo "Ubuntu rootfs extracted successfully."
 fi
 
-mkdir -p 
-    "$ROOTFS_DIR/root" 
-    "$ROOTFS_DIR/tmp" 
-    "$ROOTFS_DIR/etc" 
+# Create required directories
+mkdir -p \
+    "$ROOTFS_DIR/root" \
+    "$ROOTFS_DIR/tmp" \
+    "$ROOTFS_DIR/etc" \
     "$ROOTFS_DIR/usr/local/bin"
 
+# Download PRoot if missing
 if [ ! -x "$ROOTFS_DIR/usr/local/bin/proot" ]; then
 
     echo "Downloading PRoot..."
@@ -111,13 +116,15 @@ if [ ! -x "$ROOTFS_DIR/usr/local/bin/proot" ]; then
     fi
 fi
 
+# Configure DNS
 if [ -e /etc/resolv.conf ]; then
     cp /etc/resolv.conf "$ROOTFS_DIR/etc/resolv.conf"
 else
-    printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' 
+    printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' \
         > "$ROOTFS_DIR/etc/resolv.conf"
 fi
 
+# Verify installation before creating marker
 if [ ! -x "$ROOTFS_DIR/bin/sh" ]; then
     echo "ERROR: Ubuntu shell not found."
     exit 1
@@ -132,18 +139,19 @@ touch "$ROOTFS_DIR/.installed"
 
 echo
 echo "============================================"
-echo "       UBUNTU 24.04 INSTALLATION COMPLETED"
+echo "       UBUNTU INSTALLATION COMPLETED"
 echo "============================================"
 echo "Starting Ubuntu..."
 echo
 
-exec "$ROOTFS_DIR/usr/local/bin/proot" 
-    --rootfs="$ROOTFS_DIR" 
-    -0 
-    -w /root 
-    -b /dev 
-    -b /sys 
-    -b /proc 
-    -b /etc/resolv.conf 
-    --kill-on-exit 
+# Launch Ubuntu using PRoot
+exec "$ROOTFS_DIR/usr/local/bin/proot" \
+    --rootfs="$ROOTFS_DIR" \
+    -0 \
+    -w /root \
+    -b /dev \
+    -b /sys \
+    -b /proc \
+    -b /etc/resolv.conf \
+    --kill-on-exit \
     /bin/sh -l
