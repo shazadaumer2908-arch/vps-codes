@@ -1,6 +1,5 @@
 #!/bin/bash
 
-sudo apt update
 sudo apt update && sudo apt install -y qemu-system cloud-image-utils wget lsof
 set -euo pipefail
 
